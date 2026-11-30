@@ -2659,25 +2659,36 @@ app.get('/api/admin/stats', protect, admin, async (req, res) => {
 
 // Upload Media for Blog (Admin)
 app.post('/api/upload', protect, admin, upload.any(), (req, res) => {
-  console.log('--- UPLOAD DEBUG ---');
-  console.log('req.files:', req.files);
-  
-  const file = (req.files && req.files.length > 0) ? req.files[0] : req.file;
-  
-  if (file) {
-    const fileUrl = file.secure_url || file.url || file.path;
-    if (fileUrl) {
-      return res.json({ url: fileUrl });
+  try {
+    const files = req.files || (req.file ? [req.file] : []);
+    if (files && files.length > 0) {
+      const uploadedFiles = files.map(file => ({
+        url: file.secure_url || file.url || file.path,
+        name: file.originalname || 'image'
+      })).filter(f => Boolean(f.url));
+
+      if (uploadedFiles.length > 0) {
+        return res.json({ 
+          url: uploadedFiles[0].url, 
+          files: uploadedFiles 
+        });
+      }
     }
+    
+    res.status(400).json({ message: 'Image upload failed to process the file URL' });
+  } catch (err) {
+    res.status(500).json({ message: 'Image upload error', error: err.message });
   }
-  
-  res.status(400).json({ message: 'Image upload failed to process the file URL', fileData: file });
 });
 
 // Create a new blog post (Admin)
 app.post('/api/blogs', protect, admin, async (req, res) => {
   try {
-    let { title, slug, content, summary, featuredImage, altText, tags, metaTitle, metaDescription, status } = req.body;
+    let { 
+      title, slug, content, summary, excerpt, category, 
+      featuredImage, altText, galleryImages, tags, keywords, 
+      metaTitle, metaDescription, status 
+    } = req.body;
     
     if (!slug) {
       slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
@@ -2689,7 +2700,20 @@ app.post('/api/blogs', protect, admin, async (req, res) => {
     }
 
     const blog = await Blog.create({
-      title, slug, content, summary, featuredImage, altText, tags, metaTitle, metaDescription, status
+      title,
+      slug,
+      content,
+      summary: summary || excerpt || '',
+      excerpt: excerpt || summary || '',
+      category: category || 'Bespoke Tailoring',
+      featuredImage: featuredImage || '',
+      altText: altText || '',
+      galleryImages: Array.isArray(galleryImages) ? galleryImages : [],
+      tags: tags || keywords || [],
+      keywords: keywords || tags || [],
+      metaTitle: metaTitle || '',
+      metaDescription: metaDescription || '',
+      status: status || 'draft'
     });
 
     // Notify all customers via WhatsApp and Email if published
@@ -2697,10 +2721,10 @@ app.post('/api/blogs', protect, admin, async (req, res) => {
       User.find({ role: { $ne: 'admin' } }).then(customers => {
         customers.forEach(c => {
           if (c.phone) {
-            sendNewBlogWhatsapp(c.phone, c.name, blog.title, blog.summary, blog.slug).catch(e => console.error('Blog WA broadcast error:', e));
+            sendNewBlogWhatsapp(c.phone, c.name, blog.title, blog.summary || blog.excerpt, blog.slug).catch(e => console.error('Blog WA broadcast error:', e));
           }
           if (c.email) {
-            sendNewBlogEmail(c.email, c.name, blog.title, blog.summary, blog.slug).catch(e => console.error('Blog Email broadcast error:', e));
+            sendNewBlogEmail(c.email, c.name, blog.title, blog.summary || blog.excerpt, blog.slug).catch(e => console.error('Blog Email broadcast error:', e));
           }
         });
       }).catch(err => console.error('Fetch customers for blog broadcast error:', err));
@@ -2715,9 +2739,32 @@ app.post('/api/blogs', protect, admin, async (req, res) => {
 // Get all blog posts (Public for published, Admin for all)
 app.get('/api/blogs', async (req, res) => {
   try {
-    const { status, limit = 10, page = 1 } = req.query;
+    const { status, search, category, limit = 50, page = 1 } = req.query;
     const filter = {};
-    if (status) filter.status = status;
+    if (status && status !== 'all') filter.status = status;
+    if (category && category !== 'all') filter.category = category;
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { tags: { $in: [new RegExp(search, 'i')] } },
+        { keywords: { $in: [new RegExp(search, 'i')] } }
+      ];
+    }
+    
+    // Simple pagination
+    const skip = (page - 1) * limit;
+
+    const blogs = await Blog.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(Number(limit));
+      
+    const total = await Blog.countDocuments(filter);
+    
+    res.json({ blogs, total, page: Number(page), pages: Math.ceil(total / limit) });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to fetch blogs', error: error.message });
+  }
     
     // Simple pagination
     const skip = (page - 1) * limit;
@@ -2875,7 +2922,13 @@ app.get('/api/admin/blogs/analytics', protect, admin, async (req, res) => {
 app.put('/api/blogs/:id', protect, admin, async (req, res) => {
   try {
     const previousBlog = await Blog.findById(req.params.id);
-    const blog = await Blog.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const updateData = { ...req.body };
+    if (updateData.excerpt && !updateData.summary) updateData.summary = updateData.excerpt;
+    if (updateData.summary && !updateData.excerpt) updateData.excerpt = updateData.summary;
+    if (updateData.keywords && !updateData.tags) updateData.tags = updateData.keywords;
+    if (updateData.tags && !updateData.keywords) updateData.keywords = updateData.tags;
+
+    const blog = await Blog.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
     if (!blog) {
       return res.status(404).json({ message: 'Blog not found' });
     }
@@ -2885,10 +2938,10 @@ app.put('/api/blogs/:id', protect, admin, async (req, res) => {
       User.find({ role: { $ne: 'admin' } }).then(customers => {
         customers.forEach(c => {
           if (c.phone) {
-            sendNewBlogWhatsapp(c.phone, c.name, blog.title, blog.summary, blog.slug).catch(e => console.error('Blog WA broadcast error:', e));
+            sendNewBlogWhatsapp(c.phone, c.name, blog.title, blog.summary || blog.excerpt, blog.slug).catch(e => console.error('Blog WA broadcast error:', e));
           }
           if (c.email) {
-            sendNewBlogEmail(c.email, c.name, blog.title, blog.summary, blog.slug).catch(e => console.error('Blog Email broadcast error:', e));
+            sendNewBlogEmail(c.email, c.name, blog.title, blog.summary || blog.excerpt, blog.slug).catch(e => console.error('Blog Email broadcast error:', e));
           }
         });
       }).catch(err => console.error('Fetch customers for blog broadcast error:', err));

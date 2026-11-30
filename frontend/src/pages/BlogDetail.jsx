@@ -4,7 +4,7 @@ import api from '../api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Helmet } from 'react-helmet-async';
-import ReactMarkdown from 'react-markdown';
+import MarkdownRenderer from '../components/MarkdownRenderer';
 import toast from 'react-hot-toast';
 
 export default function BlogDetail() {
@@ -170,7 +170,7 @@ export default function BlogDetail() {
 
           {/* Render Markdown Content */}
           <div className="blog-content">
-            <ReactMarkdown>{blog.content}</ReactMarkdown>
+            <MarkdownRenderer content={blog.content} />
           </div>
 
           {/* Real Analytics & Engagement Section */}

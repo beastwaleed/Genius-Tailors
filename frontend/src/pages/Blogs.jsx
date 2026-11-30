@@ -60,13 +60,18 @@ export default function Blogs() {
                       </div>
                     )}
                     <div className="blog-card-content">
-                      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                        {blog.category && (
+                          <span style={{ background: '#fef3c7', color: '#92400e', padding: '0.2rem 0.6rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                            {blog.category}
+                          </span>
+                        )}
                         {blog.tags && blog.tags.slice(0, 2).map(tag => (
-                          <span key={tag} className="blog-tag">{tag}</span>
+                          <span key={tag} className="blog-tag">#{tag}</span>
                         ))}
                       </div>
                       <h2 className="blog-title">{blog.title}</h2>
-                      <p className="blog-summary">{blog.summary}</p>
+                      <p className="blog-summary">{blog.excerpt || blog.summary}</p>
                       <div className="blog-footer">
                         <span>Read Article →</span>
                         <time>{new Date(blog.createdAt).toLocaleDateString()}</time>

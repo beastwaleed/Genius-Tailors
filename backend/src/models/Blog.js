@@ -17,13 +17,27 @@ const blogSchema = new mongoose.Schema({
   summary: {
     type: String
   },
+  excerpt: {
+    type: String
+  },
+  category: {
+    type: String,
+    default: 'Bespoke Tailoring'
+  },
   featuredImage: {
     type: String
   },
   altText: {
     type: String
   },
+  galleryImages: [{
+    url: { type: String },
+    altText: { type: String, default: '' }
+  }],
   tags: {
+    type: [String]
+  },
+  keywords: {
     type: [String]
   },
   metaTitle: {

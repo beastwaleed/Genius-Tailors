@@ -96,7 +96,7 @@ export default function AdminLayout({ children, title }) {
           <SidebarLink to="/admin/popups" icon={Icons.Popups} label="Popups & Discounts" />
           <SidebarLink to="/admin/portfolio" icon={Icons.Portfolio} label="Portfolio Showcase" />
           <SidebarLink to="/admin/abandoned-carts" icon={Icons.Carts} label="Abandoned Carts" />
-          <SidebarLink to="/admin/blogs" icon={Icons.Blogs} label="SEO & Blog Analytics" />
+          <SidebarLink to="/admin/blogs" icon={Icons.Blogs} label="Articles & Blog" />
           
           <div style={{ flex: 1 }} />
           <div style={{ marginBottom: '4rem' }}>

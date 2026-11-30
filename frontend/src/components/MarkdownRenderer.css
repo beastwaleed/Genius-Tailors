@@ -1,0 +1,254 @@
+/* ============================================================
+   GENIUS TAILORS — ARTICLE MARKDOWN RENDERER STYLES
+   ============================================================ */
+
+.gt-markdown-article {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: #27272a;
+  word-break: break-word;
+}
+
+/* Headings */
+.gt-markdown-article h1 {
+  font-family: var(--font-serif, serif);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+  margin: 2.5rem 0 1.25rem 0;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 0.5rem;
+}
+
+.gt-markdown-article h2 {
+  font-family: var(--font-serif, serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+  margin: 2.25rem 0 1rem 0;
+  border-bottom: 1px solid #e8e2d9;
+  padding-bottom: 0.4rem;
+}
+
+.gt-markdown-article h3 {
+  font-family: var(--font-serif, serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1e293b;
+  margin: 1.85rem 0 0.75rem 0;
+}
+
+.gt-markdown-article h4 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #334155;
+  margin: 1.5rem 0 0.5rem 0;
+}
+
+/* Paragraphs & Text */
+.gt-markdown-article p {
+  margin-top: 0;
+  margin-bottom: 1.4rem;
+}
+
+.gt-markdown-article strong,
+.gt-markdown-article b {
+  font-weight: 700;
+  color: #09090b;
+}
+
+.gt-markdown-article em,
+.gt-markdown-article i {
+  font-style: italic;
+}
+
+/* Lists */
+.gt-markdown-article ul {
+  list-style-type: disc;
+  margin: 0 0 1.5rem 0;
+  padding-left: 1.75rem;
+}
+
+.gt-markdown-article ol {
+  list-style-type: decimal;
+  margin: 0 0 1.5rem 0;
+  padding-left: 1.75rem;
+}
+
+.gt-markdown-article li {
+  margin-bottom: 0.5rem;
+  line-height: 1.7;
+}
+
+.gt-markdown-article li > ul,
+.gt-markdown-article li > ol {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+/* Clickable Links */
+.gt-markdown-article a,
+.gt-markdown-link {
+  color: #926014;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.gt-markdown-article a:hover,
+.gt-markdown-link:hover {
+  color: #c9a96e;
+}
+
+/* Blockquotes & Call-to-Action Boxes */
+.gt-markdown-article blockquote,
+.gt-markdown-blockquote {
+  border-left: 4px solid var(--gold, #c9a96e);
+  background: #faf8f5;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0 10px 10px 0;
+  margin: 1.75rem 0;
+  color: #3f3f46;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.gt-markdown-article blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.gt-markdown-article blockquote h2,
+.gt-markdown-article blockquote h3,
+.gt-markdown-article blockquote h4 {
+  margin-top: 0;
+  color: #0f172a;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Tables (remark-gfm support) */
+.gt-table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin: 2rem 0;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  background: #ffffff;
+}
+
+.gt-markdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.gt-markdown-table thead {
+  background: #f8fafc;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.gt-markdown-table th {
+  padding: 0.85rem 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  border-right: 1px solid #e2e8f0;
+}
+
+.gt-markdown-table th:last-child {
+  border-right: none;
+}
+
+.gt-markdown-table td {
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+  color: #334155;
+  line-height: 1.6;
+}
+
+.gt-markdown-table td:last-child {
+  border-right: none;
+}
+
+.gt-markdown-table tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.gt-markdown-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Figures & Images */
+.gt-markdown-figure {
+  margin: 2.25rem 0;
+  text-align: center;
+}
+
+.gt-markdown-img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  display: block;
+  margin: 0 auto;
+}
+
+.gt-markdown-caption {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.6rem;
+  font-style: italic;
+  text-align: center;
+}
+
+/* Inline Code & Code Blocks */
+.gt-markdown-article code {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.gt-markdown-article pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 1.25rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.gt-markdown-article pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Horizontal Rule */
+.gt-markdown-article hr {
+  border: 0;
+  height: 1px;
+  background: #e2e8f0;
+  margin: 2.5rem 0;
+}
+
+/* Empty State */
+.markdown-empty-state {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: #94a3b8;
+  font-style: italic;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 2px dashed #e2e8f0;
+}
