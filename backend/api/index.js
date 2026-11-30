@@ -2765,21 +2765,6 @@ app.get('/api/blogs', async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: 'Failed to fetch blogs', error: error.message });
   }
-    
-    // Simple pagination
-    const skip = (page - 1) * limit;
-
-    const blogs = await Blog.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(Number(limit));
-      
-    const total = await Blog.countDocuments(filter);
-    
-    res.json({ blogs, total, page: Number(page), pages: Math.ceil(total / limit) });
-  } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch blogs', error: error.message });
-  }
 });
 
 // Get a single blog by slug (Public)
